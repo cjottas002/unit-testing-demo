@@ -47,9 +47,9 @@ namespace DemoLibrary.xUnit
             loggerMock.Setup(u => u.LogBalanceAfterWithdrawal(It.Is<int>(x => x > 0))).Returns(true);
 
             var bankAccount = new BankAccount(loggerMock.Object);
-            bankAccount.Deposit(200);
+            bankAccount.Deposit(balance);
 
-            var result = bankAccount.Withdraw(100);
+            var result = bankAccount.Withdraw(withdrawal);
 
             Assert.True(result);
         }
@@ -62,9 +62,9 @@ namespace DemoLibrary.xUnit
             loggerMock.Setup(u => u.LogBalanceAfterWithdrawal(It.IsInRange<int>(int.MinValue, -1, Moq.Range.Inclusive))).Returns(false);
 
             var bankAccount = new BankAccount(loggerMock.Object);
-            bankAccount.Deposit(200);
+            bankAccount.Deposit(balance);
 
-            var result = bankAccount.Withdraw(100);
+            var result = bankAccount.Withdraw(withdrawal);
 
             Assert.False(result);
         }
