@@ -6,16 +6,16 @@ Demo project for unit testing in .NET 10 using the three testing frameworks supp
 
 ```
 UnitTestDemo.slnx
-├── DemoLibrary/                # Library with business logic
-│   ├── Client.cs               # Client management (basic/premium)
-│   ├── BankAccount.cs          # Banking operations (deposit/withdraw)
-│   ├── GeneralLogger.cs        # Logger interfaces and classes (+ FakeLogger)
-│   ├── Operation.cs            # Mathematical operations
-│   └── Product.cs              # Price calculation with discounts
+├── DemoLibrary/
+│   ├── Accounts/               # Depósitos y retiros
+│   ├── Clients/                # Clientes y sus categorías
+│   ├── Logging/                # Contrato, implementación y doble de prueba
+│   ├── Operations/             # Operaciones matemáticas
+│   └── Products/               # Precios y descuentos
 │
-├── DemoLibrary.MSTest/         # Tests with MSTest
-├── DemoLibrary.NUnit/          # Tests with NUnit + Moq
-└── DemoLibrary.xUnit/          # Tests with xUnit + Moq
+├── DemoLibrary.MsTest/         # Pruebas con MSTest y Moq
+├── DemoLibrary.NUnit/          # Pruebas con NUnit y Moq
+└── DemoLibrary.xUnit/          # Pruebas con xUnit y Moq
 ```
 
 ## Concepts Covered
@@ -34,14 +34,14 @@ UnitTestDemo.slnx
 ## Running
 
 ```bash
-# Restore packages and build
+# Restaurar los paquetes y compilar
 dotnet build
 
-# Run all tests
+# Ejecutar todas las pruebas
 dotnet test
 
-# Run tests for a specific framework
-dotnet test DemoLibrary.MSTest/DemoLibrary.MSTest.csproj
+# Ejecutar las pruebas de un framework concreto
+dotnet test DemoLibrary.MsTest/DemoLibrary.MsTest.csproj
 dotnet test DemoLibrary.NUnit/DemoLibrary.NUnit.csproj
 dotnet test DemoLibrary.xUnit/DemoLibrary.xUnit.csproj
 ```
