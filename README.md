@@ -1,21 +1,21 @@
-# Unit Test Demo
+# Unit Testing Demo
 
 Demo project for unit testing in .NET 10 using the three testing frameworks supported by Microsoft: **MSTest**, **NUnit**, and **xUnit**.
 
 ## Project Structure
 
 ```
-UnitTestDemo.slnx
-├── DemoLibrary/
+UnitTestingDemo.slnx
+├── UnitTestingDemo.Library/
 │   ├── Accounts/               # Depósitos y retiros
 │   ├── Clients/                # Clientes y sus categorías
 │   ├── Logging/                # Contrato, implementación y doble de prueba
 │   ├── Operations/             # Operaciones matemáticas
 │   └── Products/               # Precios y descuentos
 │
-├── DemoLibrary.MsTest/         # Pruebas con MSTest y Moq
-├── DemoLibrary.NUnit/          # Pruebas con NUnit y Moq
-└── DemoLibrary.xUnit/          # Pruebas con xUnit y Moq
+├── UnitTestingDemo.MsTest/         # Pruebas con MSTest y Moq
+├── UnitTestingDemo.NUnit/          # Pruebas con NUnit y Moq
+└── UnitTestingDemo.XUnit/          # Pruebas con xUnit y Moq
 ```
 
 ## Concepts Covered
@@ -41,9 +41,9 @@ dotnet build
 dotnet test
 
 # Ejecutar las pruebas de un framework concreto
-dotnet test DemoLibrary.MsTest/DemoLibrary.MsTest.csproj
-dotnet test DemoLibrary.NUnit/DemoLibrary.NUnit.csproj
-dotnet test DemoLibrary.xUnit/DemoLibrary.xUnit.csproj
+dotnet test UnitTestingDemo.MsTest/UnitTestingDemo.MsTest.csproj
+dotnet test UnitTestingDemo.NUnit/UnitTestingDemo.NUnit.csproj
+dotnet test UnitTestingDemo.XUnit/UnitTestingDemo.XUnit.csproj
 ```
 
 ## NuGet Packages

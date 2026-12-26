@@ -1,6 +1,0 @@
-<Solution>
-  <Project Path="DemoLibrary.MsTest/DemoLibrary.MsTest.csproj" />
-  <Project Path="DemoLibrary.NUnit/DemoLibrary.NUnit.csproj" />
-  <Project Path="DemoLibrary.xUnit/DemoLibrary.xUnit.csproj" />
-  <Project Path="DemoLibrary/DemoLibrary.csproj" />
-</Solution>

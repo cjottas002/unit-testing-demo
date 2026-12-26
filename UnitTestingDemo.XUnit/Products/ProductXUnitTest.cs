@@ -1,0 +1,44 @@
+using UnitTestingDemo.Library.Clients;
+using UnitTestingDemo.Library.Products;
+using Moq;
+using Xunit;
+
+namespace UnitTestingDemo.XUnit.Products;
+
+public class ProductXUnitTest
+{
+    [Fact]
+    public void GetPricePremiumClientReturnsPrice80()
+    {
+        // Arrange: Se prepara un producto de precio 50 y un cliente prémium real.
+        var product = new Product
+        {
+            Price = 50
+        };
+
+        // Act: Se calcula el precio aplicable a ese cliente.
+        var result = product.GetPrice(new Client { IsPremium = true });
+
+        // Assert: El precio final es 40, el 80 % del original.
+        Assert.Equal(40, result);
+    }
+
+    [Fact]
+    public void GetPricePremiumClientMoqReturnsPrice80()
+    {
+        // Arrange: Se prepara un producto de precio 50 y un mock de IClient que indica que el cliente es prémium.
+        var product = new Product
+        {
+            Price = 50
+        };
+
+        var mocking = new Mock<IClient>();
+        mocking.Setup(s => s.IsPremium).Returns(true);
+
+        // Act: Se calcula el precio a través del contrato IClient.
+        var result = product.GetPrice(mocking.Object);
+
+        // Assert: El descuento se aplica con los datos del contrato y deja el precio en 40.
+        Assert.Equal(40, result);
+    }
+}
