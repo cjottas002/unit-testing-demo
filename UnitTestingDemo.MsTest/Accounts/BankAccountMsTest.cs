@@ -1,5 +1,4 @@
 using UnitTestingDemo.Library.Accounts;
-using UnitTestingDemo.Library.Clients;
 using UnitTestingDemo.Library.Logging;
 using Moq;
 
@@ -38,32 +37,51 @@ public class BankAccountMsTest
     }
 
     [TestMethod]
+    [DataRow(0)]
+    [DataRow(-500)]
+    public void DepositNonPositiveAmountThrowsAndKeepsBalance(int amount)
+    {
+        // Arrange: Se parte de una cuenta con saldo para detectar cualquier cambio indebido.
+        var loggerMock = new Mock<IGeneralLogger>();
+        var bankAccount = new BankAccount(loggerMock.Object) { Balance = 100 };
+
+        // Act: Se intenta ingresar un importe que no es positivo.
+        var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => bankAccount.Deposit(amount));
+
+        // Assert: La excepción señala el importe, el saldo se conserva y no se registra ninguna operación.
+        loggerMock.VerifyNoOtherCalls();
+        Assert.AreEqual("amount", exception.ParamName);
+        Assert.AreEqual(100, bankAccount.GetBalance());
+    }
+
+    [TestMethod]
     [DataRow(200, 100)]
     [DataRow(200, 150)]
+    [DataRow(200, 200)]
     public void WithdrawWithSufficientBalanceReturnsTrue(int balance, int withdrawal)
     {
-        // Arrange: Se carga el saldo inicial y se configura el registrador para confirmar un saldo positivo.
+        // Arrange: Se carga el saldo inicial. El mock devuelve false por defecto, así que no puede aportar el resultado esperado.
         var loggerMock = new Mock<IGeneralLogger>();
-        loggerMock.Setup(u => u.LogDatabase(It.IsAny<string>())).Returns(true);
-        loggerMock.Setup(u => u.LogBalanceAfterWithdrawal(It.Is<int>(x => x > 0))).Returns(true);
-
         var bankAccount = new BankAccount(loggerMock.Object);
         bankAccount.Deposit(balance);
 
         // Act: Se retira el importe indicado por el caso parametrizado.
         var result = bankAccount.Withdraw(withdrawal);
 
-        // Assert: El retiro devuelve true porque queda saldo disponible.
+        // Assert: El retiro se confirma, descuenta el importe y registra un saldo que no es negativo.
+        loggerMock.Verify(u => u.LogBalanceAfterWithdrawal(It.Is<int>(x => x >= 0)), Times.Once);
         Assert.IsTrue(result);
+        Assert.AreEqual(balance - withdrawal, bankAccount.GetBalance());
     }
 
     [TestMethod]
+    [DataRow(200, 201)]
     [DataRow(200, 300)]
     public void WithdrawWithInsufficientBalanceReturnsFalse(int balance, int withdrawal)
     {
-        // Arrange: Se carga un saldo menor que el importe solicitado y se configura el resultado del registro.
+        // Arrange: Se carga un saldo menor que el importe solicitado. El registrador responde true para comprobar que no decide el resultado.
         var loggerMock = new Mock<IGeneralLogger>();
-        loggerMock.Setup(u => u.LogBalanceAfterWithdrawal(It.IsInRange(int.MinValue, -1, Moq.Range.Inclusive))).Returns(false);
+        loggerMock.Setup(u => u.LogBalanceAfterWithdrawal(It.IsAny<int>())).Returns(true);
 
         var bankAccount = new BankAccount(loggerMock.Object);
         bankAccount.Deposit(balance);
@@ -71,100 +89,59 @@ public class BankAccountMsTest
         // Act: Se intenta retirar más de lo que hay en la cuenta.
         var result = bankAccount.Withdraw(withdrawal);
 
-        // Assert: El intento devuelve false cuando el importe supera el saldo.
+        // Assert: El intento se rechaza, conserva el saldo y registra el descubierto que habría producido.
+        loggerMock.Verify(u => u.LogBalanceAfterWithdrawal(It.IsInRange(int.MinValue, -1, Moq.Range.Inclusive)), Times.Once);
         Assert.IsFalse(result);
+        Assert.AreEqual(balance, bankAccount.GetBalance());
     }
 
     [TestMethod]
-    public void BankAccountGeneralLoggerLogMockingReturnsTrue()
+    [DataRow(0)]
+    [DataRow(-50)]
+    public void WithdrawNonPositiveAmountThrowsAndKeepsBalance(int amount)
     {
-        // Arrange: Se configura el mock para devolver en minúsculas cualquier texto que reciba.
+        // Arrange: Se parte de una cuenta con saldo para detectar cualquier cambio indebido.
         var loggerMock = new Mock<IGeneralLogger>();
-        const string testText = "hello world";
+        var bankAccount = new BankAccount(loggerMock.Object) { Balance = 100 };
 
-        loggerMock.Setup(u => u.MessageWithReturnStr(It.IsAny<string>())).Returns<string>(str => str.ToLowerInvariant());
+        // Act: Se intenta retirar un importe que no es positivo.
+        var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => bankAccount.Withdraw(amount));
 
-        // Act: Se le envía un texto con mayúsculas y minúsculas mezcladas.
-        var result = loggerMock.Object.MessageWithReturnStr("helLO WOrld");
-
-        // Assert: La respuesta en minúsculas confirma que Moq calculó el retorno a partir del argumento.
-        Assert.AreEqual(testText, result);
+        // Assert: La excepción señala el importe, el saldo se conserva y no se registra ninguna operación.
+        loggerMock.VerifyNoOtherCalls();
+        Assert.AreEqual("amount", exception.ParamName);
+        Assert.AreEqual(100, bankAccount.GetBalance());
     }
 
     [TestMethod]
-    public void BankAccountGeneralLoggerLogMockingOutputReturnsTrue()
+    [DataRow(100, 100, true)]
+    [DataRow(200, 300, false)]
+    public void WithdrawLogsInOrderAndUpdatesBalanceOnlyWhenCovered(int balance, int amount, bool isCovered)
     {
-        // Arrange: Se configura el mock para asignar el texto esperado al parámetro out y devolver true.
+        // Arrange: Se capturan las llamadas al registrador y el saldo en cada una para comparar ambos caminos.
         var loggerMock = new Mock<IGeneralLogger>();
-        var testText = "hello";
+        var account = new BankAccount(loggerMock.Object) { Balance = balance };
+        int? balanceWhenLoggingWithdrawal = null;
+        int? balanceWhenLoggingResult = null;
+        loggerMock.Setup(logger => logger.LogDatabase($"Withdrawal amount: {amount}"))
+            .Callback(() => balanceWhenLoggingWithdrawal = account.GetBalance());
+        loggerMock.Setup(logger => logger.LogBalanceAfterWithdrawal(balance - amount))
+            .Callback(() => balanceWhenLoggingResult = account.GetBalance());
+        int? expectedBalanceWhenLoggingWithdrawal = isCovered ? balance : null;
+        int? expectedBalance = isCovered ? balance - amount : balance;
+        string[] expectedCalls = isCovered
+            ? [nameof(IGeneralLogger.LogDatabase), nameof(IGeneralLogger.LogBalanceAfterWithdrawal)]
+            : [nameof(IGeneralLogger.LogBalanceAfterWithdrawal)];
 
-        loggerMock.Setup(u => u.MessageWithOutParameterReturnBoolean(It.IsAny<string>(), out testText)).Returns(true);
+        // Act: Se prueba un retiro por el saldo exacto y otro que supera el disponible.
+        var result = account.Withdraw(amount);
 
-        // Act: Se invoca el método con una entrada distinta y se captura su salida.
-        var result = loggerMock.Object.MessageWithOutParameterReturnBoolean("Jose", out var outParameter);
-
-        // Assert: Se verifican por separado el retorno booleano y el texto escrito en out.
-        Assert.IsTrue(result);
-        Assert.AreEqual(testText, outParameter);
-    }
-
-    [TestMethod]
-    public void BankAccountGeneralLoggerLogMockingObjectRefReturnTrue()
-    {
-        // Arrange: Se crean dos clientes y se configura el mock para reconocer solo la referencia del primero.
-        var loggerMock = new Mock<IGeneralLogger>();
-
-        var client = new Client();
-        var unusedClient = new Client();
-        var matchingClient = client;
-
-        loggerMock.Setup(u => u.MessageWithObjectReferenceReturnBoolean(ref matchingClient)).Returns(true);
-
-        // Act: Se invoca el método con ambos clientes mediante ref.
-        var matched = loggerMock.Object.MessageWithObjectReferenceReturnBoolean(ref client);
-        var unmatched = loggerMock.Object.MessageWithObjectReferenceReturnBoolean(ref unusedClient);
-
-        // Assert: Solo la instancia configurada devuelve true, aunque ambas pertenezcan al mismo tipo.
-        Assert.IsTrue(matched);
-        Assert.IsFalse(unmatched);
-    }
-
-    [TestMethod]
-    public void BankAccountGeneralLoggerLogMockingPropertyPriorityTypeReturnsTrue()
-    {
-        // Arrange: Se configura el mock para controlar qué valores devuelven las propiedades.
-        var loggerMock = new Mock<IGeneralLogger>();
-        loggerMock.SetupAllProperties();
-
-        loggerMock.Setup(u => u.LoggerType).Returns("warning");
-        loggerMock.Setup(u => u.LoggerPriority).Returns(10);
-
-        // Act: Se asigna una prioridad de 100 y se consulta el comportamiento del mock.
-        loggerMock.Object.LoggerPriority = 100;
-
-        // Assert: La prioridad leída sigue siendo 10 porque su getter está configurado explícitamente. También se comprueba el tipo del registro.
-        Assert.AreEqual("warning", loggerMock.Object.LoggerType);
-        Assert.AreEqual(10, loggerMock.Object.LoggerPriority);
-
-        // Arrange: Se configura un callback que concatena el argumento recibido al texto inicial.
-        var tempText = "jose";
-        loggerMock.Setup(u => u.LogDatabase(It.IsAny<string>())).Returns(true).Callback((string parameter) => tempText += parameter);
-
-        // Act: Se llama al método con el texto que debe añadirse.
-        loggerMock.Object.LogDatabase("luis");
-
-        // Assert: El texto final demuestra que Moq pasó el argumento al callback.
-        Assert.AreEqual("joseluis", tempText);
-
-        // Arrange: Se sustituye el callback anterior por otro que incrementa un contador.
-        var counter = 5;
-        loggerMock.Setup(u => u.LogDatabase(It.IsAny<string>())).Returns(true).Callback(() => counter++);
-
-        // Act: Se invoca otra vez el método para activar el nuevo callback.
-        loggerMock.Object.LogDatabase("luis");
-
-        // Assert: El contador aumenta en una unidad por la llamada.
-        Assert.AreEqual(6, counter);
+        // Assert: El retiro válido registra la operación antes de cambiar el saldo. El rechazado conserva el saldo y solo registra el resultado.
+        Assert.AreEqual(isCovered, result);
+        Assert.AreSequenceEqual(expectedCalls, loggerMock.Invocations.Select(call => call.Method.Name));
+        Assert.AreEqual(expectedBalanceWhenLoggingWithdrawal, balanceWhenLoggingWithdrawal);
+        Assert.AreEqual(expectedBalance, balanceWhenLoggingResult);
+        Assert.AreEqual(expectedBalance, account.GetBalance());
     }
 
     [TestMethod]
@@ -172,13 +149,13 @@ public class BankAccountMsTest
     {
         // Arrange: Se crea una cuenta con un mock que registra las invocaciones.
         var loggerMock = new Mock<IGeneralLogger>();
-
         var bankAccount = new BankAccount(loggerMock.Object);
+        string[] expectedCalls = ["Message", "Message", "Message", "set_LoggerPriority", "get_LoggerPriority"];
 
         // Act: Se realiza un depósito para activar los mensajes y el acceso a la prioridad.
         bankAccount.Deposit(100);
 
-        // Assert: Se verifican el saldo, las tres llamadas a Message y la escritura y lectura de la prioridad.
+        // Assert: Se verifican el saldo y la secuencia completa: primero los tres mensajes, después la escritura y la lectura de la prioridad.
         Assert.AreEqual(100, bankAccount.GetBalance());
 
         // Verify comprueba cuántas veces se invocó Message.
@@ -186,5 +163,6 @@ public class BankAccountMsTest
         loggerMock.Verify(u => u.Message("localhost.com"), Times.AtLeastOnce);
         loggerMock.VerifySet(u => u.LoggerPriority = 100, Times.Once);
         loggerMock.VerifyGet(u => u.LoggerPriority, Times.Once);
+        Assert.AreSequenceEqual(expectedCalls, loggerMock.Invocations.Select(call => call.Method.Name));
     }
 }

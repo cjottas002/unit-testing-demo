@@ -1,5 +1,4 @@
 using UnitTestingDemo.Library.Operations;
-using Xunit;
 
 namespace UnitTestingDemo.XUnit.Operations;
 
@@ -50,18 +49,17 @@ public class OperationXUnitTest
     }
 
     [Theory]
-    [InlineData(2.2, 1.2)]
-    [InlineData(2.23, 1.24)]
-    public void AddDecimalsReturnsTheSum(double decimal1Test, double decimal2Test)
+    [InlineData(2.2, 1.2, 3.4)]
+    [InlineData(2.23, 1.24, 3.47)]
+    public void AddDecimalsReturnsTheSum(double decimal1Test, double decimal2Test, double expectedSum)
     {
-        // Arrange: Cada caso proporciona una pareja de números con parte fraccionaria.
+        // Arrange: Cada caso proporciona una pareja de números con parte fraccionaria y su suma.
 
         // Act: Se suman los dos números con AddDecimals.
         var result = Operation.AddDecimals(decimal1Test, decimal2Test);
 
-        // Assert: xUnit compara la suma con 3,4 tras redondear ambos valores a cero decimales.
-        // El tercer argumento indica que ambos valores se comparan redondeados a cero decimales.
-        Assert.Equal(3.4, result, 0);
+        // Assert: La tolerancia de 0,0001 absorbe la imprecisión de double sin ocultar errores de cálculo.
+        Assert.Equal(expectedSum, result, tolerance: 0.0001);
     }
 
     [Fact]

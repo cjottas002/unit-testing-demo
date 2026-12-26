@@ -4,25 +4,15 @@ namespace UnitTestingDemo.Library.Products;
 
 public class Product
 {
-    public double Price { get; init; }
+    public decimal Price { get; init; }
 
-    public double GetPrice(Client client)
+    public decimal GetPrice(IClient client)
     {
-        return GetPriceFor(client.IsPremium);
-    }
-
-    public double GetPrice(IClient client)
-    {
-        return GetPriceFor(client.IsPremium);
-    }
-
-    private double GetPriceFor(bool isPremium)
-    {
-        if (!isPremium)
+        if (!client.IsPremium)
         {
             return Price;
         }
 
-        return Price * .8;
+        return Price * .8m;
     }
 }

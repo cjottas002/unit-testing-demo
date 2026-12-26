@@ -1,1 +1,1 @@
-﻿//global using XUnit.Framework;
+﻿global using Xunit;

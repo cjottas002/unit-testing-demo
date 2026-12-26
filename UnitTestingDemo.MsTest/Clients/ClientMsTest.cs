@@ -22,6 +22,7 @@ public class ClientMsTest
         _client.CreateFullName("Jose", "Luis");
 
         // Assert: Se comprueba el texto guardado y la posición de cada parte del nombre.
+        Assert.IsNotNull(_client.ClientName);
         Assert.AreEqual("Jose Luis", _client.ClientName);
         Assert.Contains("Luis", _client.ClientName);
         Assert.StartsWith("Jose", _client.ClientName);
@@ -54,16 +55,15 @@ public class ClientMsTest
     }
 
     [TestMethod]
-    public void CreateFullNameInputFirstNameReturnsNotNull()
+    public void CreateFullNameInputFirstNameReturnsNameWithoutTrailingSpace()
     {
         // Arrange: Se parte de un cliente nuevo y se omite el apellido para probar ese caso.
 
         // Act: Se forma el nombre con un nombre de pila válido y un apellido vacío.
         _client.CreateFullName("Jose", "");
 
-        // Assert: El nombre de pila basta para que se guarde un texto no vacío.
-        Assert.IsNotNull(_client.ClientName);
-        Assert.IsFalse(string.IsNullOrEmpty(_client.ClientName));
+        // Assert: El nombre de pila se guarda tal cual, sin el espacio que lo separaría del apellido.
+        Assert.AreEqual("Jose", _client.ClientName);
     }
 
     [TestMethod]
@@ -79,10 +79,12 @@ public class ClientMsTest
     }
 
     [TestMethod]
-    public void GetClientDetailCreateClientWithLessThan500OrderTotalReturnsBasicClient()
+    [DataRow(150)]
+    [DataRow(499)]
+    public void GetClientDetailCreateClientWithLessThan500OrderTotalReturnsBasicClient(int orderTotal)
     {
-        // Arrange: Se asigna un total de compra de 150, por debajo del umbral de 500.
-        _client.OrderTotal = 150;
+        // Arrange: Se asigna un total por debajo de 500, incluido el último valor antes del umbral.
+        _client.OrderTotal = orderTotal;
 
         // Act: Se solicita la categoría que corresponde al total.
         var result = _client.GetClientDetail();
@@ -92,15 +94,29 @@ public class ClientMsTest
     }
 
     [TestMethod]
-    public void GetClientDetailCreateClientWithMoreThan500OrderTotalReturnsPremiumClient()
+    [DataRow(500)]
+    [DataRow(700)]
+    public void GetClientDetailCreateClientWith500OrMoreOrderTotalReturnsPremiumClient(int orderTotal)
     {
-        // Arrange: Se asigna un total de compra de 700, por encima del umbral de 500.
-        _client.OrderTotal = 700;
+        // Arrange: Se asigna un total que alcanza o supera el umbral de 500.
+        _client.OrderTotal = orderTotal;
 
         // Act: Se solicita la categoría que corresponde al total.
         var result = _client.GetClientDetail();
 
         // Assert: El cliente se clasifica como prémium.
         Assert.IsInstanceOfType<PremiumClient>(result);
+    }
+
+    [TestMethod]
+    public void CreateFullNameSetsDiscountTo30()
+    {
+        // Arrange: Se parte de un cliente nuevo, con el descuento inicial de 10.
+
+        // Act: Se forma el nombre completo, que también actualiza el descuento.
+        _client.CreateFullName("Jose", "Luis");
+
+        // Assert: El descuento pasa a ser 30.
+        Assert.AreEqual(30, _client.Discount);
     }
 }

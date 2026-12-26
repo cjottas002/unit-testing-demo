@@ -1,3 +1,4 @@
+using System;
 using UnitTestingDemo.Library.Logging;
 
 namespace UnitTestingDemo.Library.Accounts;
@@ -8,6 +9,8 @@ public class BankAccount(IGeneralLogger logger)
 
     public bool Deposit(int amount)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+
         LogDeposit(amount);
         Balance += amount;
         return true;
@@ -15,14 +18,18 @@ public class BankAccount(IGeneralLogger logger)
 
     public bool Withdraw(int amount)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+
         if (amount > Balance)
         {
-            return logger.LogBalanceAfterWithdrawal(Balance - amount);
+            logger.LogBalanceAfterWithdrawal(Balance - amount);
+            return false;
         }
 
         logger.LogDatabase($"Withdrawal amount: {amount}");
         Balance -= amount;
-        return logger.LogBalanceAfterWithdrawal(Balance);
+        logger.LogBalanceAfterWithdrawal(Balance);
+        return true;
     }
 
     public int GetBalance()

@@ -1,7 +1,6 @@
 using UnitTestingDemo.Library.Clients;
 using UnitTestingDemo.Library.Products;
 using Moq;
-using Xunit;
 
 namespace UnitTestingDemo.XUnit.Products;
 
@@ -40,5 +39,21 @@ public class ProductXUnitTest
 
         // Assert: El descuento se aplica con los datos del contrato y deja el precio en 40.
         Assert.Equal(40, result);
+    }
+
+    [Fact]
+    public void GetPriceNonPremiumClientReturnsFullPrice()
+    {
+        // Arrange: Se prepara un producto de precio 50 y un cliente que no es prémium.
+        var product = new Product
+        {
+            Price = 50
+        };
+
+        // Act: Se calcula el precio aplicable a ese cliente.
+        var result = product.GetPrice(new Client { IsPremium = false });
+
+        // Assert: El precio no recibe descuento.
+        Assert.Equal(50, result);
     }
 }

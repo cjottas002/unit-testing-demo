@@ -7,7 +7,7 @@ namespace UnitTestingDemo.Library.Logging;
 public class GeneralLogger : IGeneralLogger
 {
     public int LoggerPriority { get; set; }
-    public string LoggerType { get; set; }
+    public string LoggerType { get; set; } = string.Empty;
 
     public bool LogBalanceAfterWithdrawal(int balanceAfterWithdrawal)
     {
@@ -17,7 +17,7 @@ public class GeneralLogger : IGeneralLogger
 
     public bool LogDatabase(string message)
     {
-        Console.WriteLine($"Error: {message}");
+        Console.WriteLine($"Database: {message}");
         return true;
     }
 

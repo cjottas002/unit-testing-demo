@@ -5,7 +5,7 @@ namespace UnitTestingDemo.Library.Logging;
 public class FakeLogger : IGeneralLogger
 {
     public int LoggerPriority { get; set; }
-    public string LoggerType { get; set; }
+    public string LoggerType { get; set; } = string.Empty;
 
     public bool LogBalanceAfterWithdrawal(int balanceAfterWithdrawal)
     {

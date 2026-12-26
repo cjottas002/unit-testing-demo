@@ -50,18 +50,17 @@ public class OperationNUnitTest
     }
 
     [Test]
-    [TestCase(2.2, 1.2)]
-    [TestCase(2.23, 1.24)]
-    public void AddDecimalsReturnsTheSum(double decimal1Test, double decimal2Test)
+    [TestCase(2.2, 1.2, 3.4)]
+    [TestCase(2.23, 1.24, 3.47)]
+    public void AddDecimalsReturnsTheSum(double decimal1Test, double decimal2Test, double expectedSum)
     {
-        // Arrange: Cada caso proporciona una pareja de números con parte fraccionaria.
+        // Arrange: Cada caso proporciona una pareja de números con parte fraccionaria y su suma.
 
         // Act: Se suman los dos números con AddDecimals.
         var result = Operation.AddDecimals(decimal1Test, decimal2Test);
 
-        // Assert: La suma debe quedar suficientemente cerca de 3,4 con la tolerancia de 0,1.
-        // Se acepta una diferencia de hasta 0,1 respecto a 3,4.
-        Assert.That(result, Is.EqualTo(3.4).Within(0.1));
+        // Assert: La tolerancia de 0,0001 absorbe la imprecisión de double sin ocultar errores de cálculo.
+        Assert.That(result, Is.EqualTo(expectedSum).Within(0.0001));
     }
 
     [Test]
@@ -82,5 +81,35 @@ public class OperationNUnitTest
         Assert.That(results, Has.Count.EqualTo(3));
         Assert.That(results, Has.No.Member(100));
         Assert.That(results, Is.Ordered.Ascending);
+    }
+
+    [Test]
+    public void GetOddNumbersListRepeatedCallsReturnIndependentResults()
+    {
+        // Arrange: Se escogen dos intervalos con resultados distintos para detectar si comparten la misma lista.
+        int[] expectedFirstResult = [1, 3];
+        int[] expectedSecondResult = [5];
+
+        // Act: Se consultan los dos intervalos y se conserva la referencia al primer resultado.
+        var firstResult = Operation.GetOddNumbersList(1, 3);
+        var secondResult = Operation.GetOddNumbersList(4, 5);
+
+        // Assert: La segunda llamada devuelve su propia lista y la primera conserva sus elementos.
+        using var assertions = Assert.EnterMultipleScope();
+        Assert.That(firstResult, Is.EqualTo(expectedFirstResult));
+        Assert.That(secondResult, Is.EqualTo(expectedSecondResult));
+    }
+
+    [Test]
+    public void GetOddNumbersListMaximumIntegerIncludesUpperBound()
+    {
+        // Arrange: Se toma un intervalo corto cuyo extremo superior es el mayor entero representable.
+        int[] expectedOddNumbers = [int.MaxValue];
+
+        // Act: Se enumeran los dos últimos valores de int.
+        var result = Operation.GetOddNumbersList(int.MaxValue - 1, int.MaxValue);
+
+        // Assert: La enumeración termina y devuelve int.MaxValue, que es impar.
+        Assert.That(result, Is.EqualTo(expectedOddNumbers));
     }
 }

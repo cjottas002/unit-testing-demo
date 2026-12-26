@@ -4,7 +4,7 @@ namespace UnitTestingDemo.Library.Clients;
 
 public class Client : IClient
 {
-    public string ClientName { get; private set; }
+    public string? ClientName { get; private set; }
 
     public int Discount { get; private set; } = 10;
 
@@ -20,7 +20,7 @@ public class Client : IClient
         }
 
         Discount = 30;
-        ClientName = $"{firstName} {lastName}";
+        ClientName = $"{firstName} {lastName}".Trim();
         return ClientName;
     }
 
