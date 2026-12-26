@@ -1,11 +1,11 @@
 # Unit Test Demo
 
-Demo project for unit testing in .NET 8 using the three testing frameworks supported by Microsoft: **MSTest**, **NUnit**, and **xUnit**.
+Demo project for unit testing in .NET 10 using the three testing frameworks supported by Microsoft: **MSTest**, **NUnit**, and **xUnit**.
 
 ## Project Structure
 
 ```
-UnitTestDemo.sln
+UnitTestDemo.slnx
 ├── DemoLibrary/                # Library with business logic
 │   ├── Client.cs               # Client management (basic/premium)
 │   ├── BankAccount.cs          # Banking operations (deposit/withdraw)
@@ -29,7 +29,7 @@ UnitTestDemo.sln
 
 ## Requirements
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or higher
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or higher
 
 ## Running
 
@@ -50,13 +50,13 @@ dotnet test DemoLibrary.xUnit/DemoLibrary.xUnit.csproj
 
 | Package | Version | Project |
 |---|---|---|
-| Microsoft.NET.Test.Sdk | 18.3.0 | All |
-| MSTest.TestAdapter | 4.1.0 | MSTest |
-| MSTest.TestFramework | 4.1.0 | MSTest |
-| NUnit | 4.5.1 | NUnit |
-| NUnit3TestAdapter | 6.2.0 | NUnit |
-| NUnit.Analyzers | 4.12.0 | NUnit |
+| Microsoft.NET.Test.Sdk | 18.13.0 | All |
+| MSTest.TestAdapter | 4.5.3 | MSTest |
+| MSTest.TestFramework | 4.5.3 | MSTest |
+| NUnit | 5.0.0 | NUnit |
+| NUnit3TestAdapter | 6.4.0 | NUnit |
+| NUnit.Analyzers | 4.16.0 | NUnit |
 | xunit | 2.9.3 | xUnit |
-| xunit.runner.visualstudio | 3.1.5 | xUnit |
-| Moq | 4.20.72 | All test projects |
-| coverlet.collector | 8.0.1 | MSTest, NUnit |
+| xunit.runner.visualstudio | 4.0.2 | xUnit |
+| Moq | 4.21.0 | All test projects |
+| coverlet.collector | 10.1.1 | MSTest, NUnit |
