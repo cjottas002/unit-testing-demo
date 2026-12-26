@@ -11,14 +11,14 @@ UnitTestingDemo.slnx
 │   ├── Clients/                    # Clientes y sus categorías
 │   ├── Logging/                    # Contrato, implementación y doble de prueba (FakeLogger)
 │   ├── Operations/                 # Operaciones matemáticas
-│   └── Products/                   # Precios y descuentos
+│   └── Products/                   # Precios, descuentos y consulta asíncrona de productos
 │
 ├── UnitTestingDemo.MsTest/         # Pruebas con MSTest y Moq
 ├── UnitTestingDemo.NUnit/          # Pruebas con NUnit y Moq
 └── UnitTestingDemo.XUnit/          # Pruebas con xUnit v3 y Moq
 ```
 
-Cada proyecto de pruebas repite las carpetas de la librería. Los ejemplos que solo muestran el uso de Moq están en `Logging/GeneralLoggerMoq*`.
+Cada proyecto de pruebas repite las carpetas de la librería. Aparte están los ejemplos que muestran una herramienta en lugar de probar la librería: los de Moq, en `Logging/GeneralLoggerMoq*`, y los de cada framework, en `FrameworkFeatures/`.
 
 ## Reglas de la librería
 
@@ -26,6 +26,7 @@ Cada proyecto de pruebas repite las carpetas de la librería. Los ejemplos que s
 - `Withdraw` devuelve `false` y conserva el saldo si no hay fondos suficientes. El resultado no depende del registrador.
 - Un cliente es de categoría prémium (`PremiumClient`) a partir de un total de compra de 500.
 - `GetPrice` aplica un 20 % de descuento a los clientes con `IsPremium`.
+- `GetPriceAsync` lanza `KeyNotFoundException` si el producto no existe.
 
 ## Conceptos cubiertos
 
@@ -36,6 +37,25 @@ Cada proyecto de pruebas repite las carpetas de la librería. Los ejemplos que s
 - **Dobles manuales**: `FakeLogger`
 - **Aserciones variadas**: igualdad, tolerancia, rangos, tipos, colecciones, excepciones y nulos
 - **Valores límite**: umbrales, saldo exacto e importes no válidos
+- **Pruebas asíncronas**: resultado, excepción y cancelación (`Products/ProductService*`)
+
+## Equivalencias entre frameworks
+
+Los ejemplos están en `FrameworkFeatures/`, con el mismo nombre en los tres proyectos.
+
+| Concepto | MSTest | NUnit | xUnit |
+|---|---|---|---|
+| Prueba | `[TestMethod]` | `[Test]` | `[Fact]` |
+| Preparar y limpiar cada prueba | `[TestInitialize]` y `[TestCleanup]` | `[SetUp]` y `[TearDown]` | Constructor y `Dispose` |
+| Preparar y limpiar la clase | `[ClassInitialize]` y `[ClassCleanup]` | `[OneTimeSetUp]` y `[OneTimeTearDown]` | `IClassFixture<T>` |
+| Instancia de la clase | Una por prueba | Una para todas, por defecto | Una por prueba |
+| Datos en el atributo | `[DataRow]` | `[TestCase]` | `[Theory]` e `[InlineData]` |
+| Datos desde un miembro | `[DynamicData]` | `[TestCaseSource]` | `[MemberData]` |
+| Categorías | `[TestCategory]` | `[Category]` | `[Trait]` |
+| Saltar siempre | `[Ignore]` | `[Ignore]` | `[Fact(Skip = "…")]` |
+| Saltar según una condición | `Assert.Inconclusive` | `Assert.Ignore` | `Assert.SkipUnless` |
+| Excepción de un tipo exacto | `ThrowsExactly` | `Throws` | `Throws` |
+| Excepción de un tipo o derivado | `Throws` | `Catch` | `ThrowsAny` |
 
 ## Requisitos
 
@@ -55,9 +75,14 @@ dotnet test UnitTestingDemo.MsTest/UnitTestingDemo.MsTest.csproj
 dotnet test UnitTestingDemo.NUnit/UnitTestingDemo.NUnit.csproj
 dotnet test UnitTestingDemo.XUnit/UnitTestingDemo.XUnit.csproj
 
+# Ejecutar solo una categoría (en xUnit, Category en lugar de TestCategory)
+dotnet test UnitTestingDemo.NUnit --filter "TestCategory=Fast"
+
 # Ejecutar todas las pruebas y generar los informes de cobertura
 dotnet test --collect "XPlat Code Coverage"
 ```
+
+El resumen muestra pruebas saltadas a propósito: una pendiente en cada framework y, fuera de Windows, otra que solo se aplica a ese sistema.
 
 ## Paquetes NuGet
 
