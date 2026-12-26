@@ -1,0 +1,31 @@
+# Git guarda todo el texto con saltos de línea LF y lo entrega igual en Windows, macOS y Linux.
+* text=auto eol=lf
+
+# ---------- Texto con comparación adaptada al lenguaje ----------
+*.cs     text diff=csharp
+*.html   text diff=html
+*.css    text diff=css
+*.md     text diff=markdown
+
+# ---------- Los intérpretes de Windows necesitan CRLF ----------
+*.bat    text eol=crlf
+*.cmd    text eol=crlf
+
+# ---------- Binarios ----------
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.webp   binary
+*.pdf    binary
+*.zip    binary
+*.dll    binary
+*.exe    binary
+*.pfx    binary
+*.snk    binary
+*.ttf    binary
+*.woff   binary
+*.woff2  binary
+*.db     binary
+*.db3    binary
